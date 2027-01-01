@@ -9,6 +9,8 @@ private struct PillItem {
   let id: String
   let title: String
   let systemImage: String
+  /// Optional app image (item `image`), drawn as a template instead of the SF Symbol.
+  let image: UIImage?
   let tintColor: UIColor
   let backgroundColor: UIColor
   let activeTintColor: UIColor
@@ -158,7 +160,8 @@ private final class PillTabsControl: UIView, UIGestureRecognizerDelegate {
     buttons = items.enumerated().map { index, item in
       let button = PillButton(frame: .zero)
       button.tag = index
-      button.icon.image = UIImage(systemName: item.systemImage) ?? UIImage(systemName: "questionmark")
+      button.icon.image = item.image?.withRenderingMode(.alwaysTemplate)
+        ?? UIImage(systemName: item.systemImage) ?? UIImage(systemName: "questionmark")
       button.titleLabel.text = item.title
       button.accessibilityLabel = item.title
       button.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
@@ -457,13 +460,14 @@ class TiPilltabsView: TiUIView {
     for dictionary in values {
       guard let id = dictionary["id"] as? String, !id.isEmpty, seen.insert(id).inserted,
             let title = dictionary["title"] as? String,
-            let image = dictionary["systemImage"] as? String else {
+            let symbol = dictionary["systemImage"] as? String else {
         NSLog("[TiPillTabs] Each item needs a unique nonempty id, title and systemImage; items update ignored")
         proxy.replaceValue(acceptedItems, forKey: "items", notification: false)
         return
       }
       parsed.append(PillItem(
-        id: id, title: title, systemImage: image,
+        id: id, title: title, systemImage: symbol,
+        image: dictionary["image"].flatMap { TiUtils.image($0, proxy: proxy) },
         tintColor: TiUtils.colorValue(dictionary["tintColor"])?.color ?? .secondaryLabel,
         backgroundColor: TiUtils.colorValue(dictionary["backgroundColor"])?.color ?? .tertiarySystemFill,
         activeTintColor: TiUtils.colorValue(dictionary["activeTintColor"])?.color ?? .white,

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Optional item `image`: an app image drawn as a template in place of the SF Symbol. `systemImage` stays required and is the fallback.
+
 ## 1.1.0 (reissued)
 
 - Add live `rightPadding`, applied only when the final item is selected. Other selections retain the full-width trailing preview.
